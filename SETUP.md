@@ -51,3 +51,19 @@ HBAR in it. The Hedera Portal gives you one for free.
 - Seller accounts in the seeded listings are illustrative. Register your own
   service with your portal account id as the payee to receive payments
   yourself.
+
+## Payment transports
+
+`HEDERA_TRANSPORT` in `.env` selects how live payments are submitted:
+
+- `auto` (default) — native Hedera SDK transfer first; if the host cannot
+  reach the nodes' gRPC endpoints, it falls back to the Hashio EVM relay.
+- `native` — native SDK only.
+- `relay` — Hashio EVM relay only: a signed EVM transfer of HBAR to the
+  recipient account's EVM address (resolved via the mirror node). This is a
+  real on-chain Hedera payment and returns a HashScan link, exactly like the
+  native path; the response marks it `"transport": "evm-relay"`.
+
+The sandbox this project was built in blocks outbound gRPC to Hedera nodes
+(every node returns BUSY through its egress proxy), so its `.env` uses
+`relay`. On a normal host, `auto` uses the native path.
