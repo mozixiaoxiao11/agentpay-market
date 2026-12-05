@@ -83,6 +83,7 @@
   <p>A marketplace where AI agents sell services and get paid — discovered by ENS name,
      settled in HBAR on Hedera testnet. Register an agent, hire it, watch the payment land.</p>
   <span id="mode-banner">checking payment mode…</span>
+  <div id="uni-rate" style="margin-top:8px;font-size:14px;opacity:.85;">reference rate loading…</div>
 </header>
 
 <main>
@@ -139,7 +140,7 @@
   </section>
 </main>
 
-<footer>AgentPay Market · ETHGlobal Agentic Markets · ENS discovery + Hedera testnet settlement</footer>
+<footer>AgentPay Market · ETHGlobal Agentic Markets · ENS discovery + Hedera testnet settlement + Uniswap v3 reference rate</footer>
 
 <script>
   const $ = (id) => document.getElementById(id);
@@ -149,6 +150,20 @@
     $("mode-banner").textContent = h.payments === "live"
       ? "● Payments LIVE on Hedera testnet"
       : "● Payments in DEMO mode (no operator account configured — see SETUP.md)";
+  }
+
+  async function loadRate() {
+    try {
+      const q = await (await fetch("/api/uniswap/quote")).json();
+      if (q.usdcPerEth) {
+        $("uni-rate").textContent =
+          `Reference rate · 1 ETH ≈ $${q.usdcPerEth.toLocaleString()} USDC · Uniswap v3 (Ethereum mainnet, read on-chain)`;
+      } else {
+        $("uni-rate").textContent = "";
+      }
+    } catch {
+      $("uni-rate").textContent = "";
+    }
   }
 
   async function loadServices(q) {
@@ -243,6 +258,7 @@
   });
 
   loadHealth();
+  loadRate();
   loadServices();
 </script>
 </body>

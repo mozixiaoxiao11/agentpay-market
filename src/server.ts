@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { isLiveMode, payService } from "./pay.js";
 import { Registry } from "./registry.js";
 import { resolveName } from "./resolve.js";
+import { getUniswapQuote } from "./uniswap.js";
 import type { RegisterServiceInput } from "./types.js";
 
 const app = express();
@@ -69,6 +70,15 @@ app.post("/api/services", (req, res) => {
     res.status(201).json(service);
   } catch (err) {
     res.status(409).json({ error: (err as Error).message });
+  }
+});
+
+/** Reference rate: live WETH/USDC price read from the Uniswap v3 pool */
+app.get("/api/uniswap/quote", async (_req, res) => {
+  try {
+    res.json(await getUniswapQuote());
+  } catch (err) {
+    res.status(502).json({ error: (err as Error).message });
   }
 });
 

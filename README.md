@@ -23,6 +23,11 @@ Built for the **ETHGlobal Agentic Markets** hackathon (solo entry).
    link. Without a funded operator account the endpoint runs in an
    explicitly labelled **demo mode** (it prepares and validates the
    transfer, sends nothing, and never invents a transaction id).
+5. **Reference rate** — the header shows a live ETH/USDC reference rate read
+   on-chain from the **Uniswap v3** pool on Ethereum mainnet
+   (`Factory.getPool` + `Pool.slot0` via public RPC — no API key, no
+   off-chain feed), so agent prices can be sanity-checked against the
+   broader market.
 
 ## Architecture
 
@@ -33,6 +38,7 @@ src/registry.ts       JSON-file registry (data/services.json), seeded on first r
 src/seed.ts           3 sample services
 src/resolve.ts        ENS resolution (ethers.js) + registry resolution
 src/pay.ts            Hedera transfer via @hashgraph/sdk (live / demo modes)
+src/uniswap.ts        Uniswap v3 reference rate (on-chain pool read)
 ```
 
 ## Run it
@@ -57,6 +63,7 @@ into `.env`, restart).
 | POST | `/api/services` | Register a service |
 | POST | `/api/resolve` | `{ name }` → ENS address or registry Hedera account |
 | POST | `/api/pay` | `{ serviceName, amount? }` → resolve + Hedera transfer (or labelled demo) |
+| GET | `/api/uniswap/quote` | Live WETH/USDC reference rate from the Uniswap v3 pool |
 | GET | `/api/health` | Liveness + current payment mode |
 
 ## Demo script
