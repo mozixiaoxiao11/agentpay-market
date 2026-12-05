@@ -1,0 +1,1 @@
+{"install":"npm install","start":"npm run build && node dist/server.js","watch":{"ignore":["^data/.*","^dist/.*","^node_modules/.*"]}}
